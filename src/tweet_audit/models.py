@@ -119,16 +119,20 @@ for tweet in test_tweets[:10]:
 # M2 PARSING
 def parse_tweet(raw_tweet, username):
 
-    tweet_id = raw_tweet['tweet']['id_str']
-    text = raw_tweet['tweet']['full_text']
-    created_at = raw_tweet['tweet']['created_at']
+    tweet_data = raw_tweet["tweet"]
+    tweet_id = tweet_data['id_str']
+    text = tweet_data['full_text']
+    created_at = datetime.strptime(
+            tweet_data['created_at'],
+            "%a %b %d %H:%M:%S %z %Y"
+        )
     url = f"https://x.com/{username}/status/{tweet_id}"
 
     parsed = Tweet(
-        id,
-        text,
-        created_at,
-        url
+        id = tweet_id,
+        text = text,
+        created_at = created_at,
+        url = url
     )
 
     return parsed
@@ -166,3 +170,68 @@ dobject = datetime.strptime(
 )
 
 print(dobject)
+
+
+# =====================================================================================
+# ARCHIVE PROCESSOR 
+
+
+def parse_archive(data, username):
+    tweets = []
+    skipped = 0
+
+    for raw_tweet in data:
+        try:
+            tweet = parse_tweet(raw_tweet, username)
+            tweets.append(tweet)
+
+        except (KeyError, ValueError) as e:
+            skipped += 1
+            print(f"Skipped malformed tweet: {e}")
+
+    print(f"Successfully parsed: {len(tweets)}")
+    print(f"Skipped: {skipped}")
+
+    return tweets
+
+# TEST PARSE ARCHIVE 
+tweets = parse_archive(data, "hxdlab")
+
+print(f"\nSuccessfully parsed: {len(tweets)}\n")
+
+for tweet in tweets[:5]:
+    print(tweet)
+
+
+# ==================================================================================
+# duplicate detection
+def remove_duplicates(tweets):
+    # Your implementation
+    set_tweet_ids = []
+    set_tweets = []
+    skipped = 0
+    for twt in tweets:
+        if twt.id not in set_tweet_ids:
+            set_tweet_ids.append(twt.id)
+            set_tweets.append(twt)
+        else:
+            skipped += 1
+            print(f"Duplicate found -> ({twt.id}: {twt.text})")
+        
+    print(f"Amounts of duplicates found: {skipped}")
+    return set_tweets
+
+tweats = [
+    Tweet("101", "I love anime", datetime.now(), "url1"),
+    Tweet("102", "Python is interesting", datetime.now(), "url2"),
+    Tweet("101", "I love anime", datetime.now(), "url1"),
+    Tweet("103", "I love backend development", datetime.now(), "url3")
+]
+
+
+s_twt = remove_duplicates(tweats)
+
+print('\n')
+print('\n')
+print('\n')
+print(s_twt)
