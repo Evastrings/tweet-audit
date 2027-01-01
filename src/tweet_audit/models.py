@@ -207,19 +207,21 @@ for tweet in tweets[:5]:
 # duplicate detection
 def remove_duplicates(tweets):
     # Your implementation
-    set_tweet_ids = []
-    set_tweets = []
+
+    seen_ids = set()
+    unique_tweets = []
+
     skipped = 0
     for twt in tweets:
-        if twt.id not in set_tweet_ids:
-            set_tweet_ids.append(twt.id)
-            set_tweets.append(twt)
+        if twt.id not in seen_ids:
+            seen_ids.add(twt.id)
+            unique_tweets.append(twt)
         else:
             skipped += 1
             print(f"Duplicate found -> ({twt.id}: {twt.text})")
         
     print(f"Amounts of duplicates found: {skipped}")
-    return set_tweets
+    return unique_tweets
 
 tweats = [
     Tweet("101", "I love anime", datetime.now(), "url1"),
