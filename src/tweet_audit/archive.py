@@ -13,8 +13,11 @@ def load_js_array(path: Path) -> list[dict]:
     # TODO: read with encoding="utf-8", drop everything before the first "[", json.loads
     text = path.read_text(encoding="utf-8")
     start = text.find("[")
-    data = json.loads(text[start:])
 
+    if start == -1:
+        raise ValueError(f"No JSON array found in {path}")
+    
+    data = json.loads(text[start:])
     return data
 
 
