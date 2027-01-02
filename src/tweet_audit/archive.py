@@ -5,7 +5,8 @@ import json
 from collections.abc import Iterator
 from pathlib import Path
 from datetime import datetime
-from .models import Tweet
+
+from models import Tweet
 
 
 def load_js_array(path: Path) -> list[dict]:
@@ -73,10 +74,27 @@ def parse_tweet(raw: dict, username: str, *, skip_retweets: bool = True) -> Twee
     return parsed
 
 
-# def iter_tweets(archive_dir: Path, *, skip_retweets: bool = True) -> Iterator[Tweet]:
-#     """Yield every valid, de-duplicated Tweet from the archive's data folder."""
-#     # TODO: username from account.js, then loop over tweets*.js files (sorted),
-#     #       parse each entry, skip duplicates by id
+def iter_tweets(archive_dir: Path, *, skip_retweets: bool = True) -> Iterator[Tweet]:
+    """Yield every valid, de-duplicated Tweet from the archive's data folder."""
+    # TODO: username from account.js, then loop over tweets*.js files (sorted),
+    account_filepath = archive_dir / "account.js"
+    username = load_username(account_filepath)
+
+    all_tweetjs = sorted(archive_dir.glob("tweets*.js"))
+
+    #       parse each entry, skip duplicates by id
+    seen_ids = set()
+    for file in all_tweetjs:
+        data = load_js_array(file)
+
+        for datum in data:
+            parsed_datum = parse_tweet(datum, username, skip_retweets=skip_retweets)
+            if parsed_datum is None:
+                continue
+            if parsed_datum.id not in seen_ids:
+                seen_ids.add(parsed_datum.id)
+                yield parsed_datum
+
 
 
 p = Path('archive/data/tweets.js')
@@ -86,3 +104,15 @@ p = Path('archive/data/tweets.js')
 pp = Path('archive/data/account.js')
 
 print(load_username(pp))
+
+archive_dr = Path("archive/data")
+tweets = iter_tweets(archive_dr)
+
+print(type(tweets))
+print(next(tweets))
+
+print(2)
+print(next(tweets))
+
+print(3)
+print(next(tweets))
